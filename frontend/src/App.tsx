@@ -82,7 +82,7 @@ function App() {
 
     elements.forEach(element => observer.observe(element))
     return () => observer.disconnect()
-  }, [visibleListings.length, showFilters])
+  }, [visibleListings, showFilters])
 
   const visibleListings = useMemo(() => listings.filter(item => {
     const categoryMatch = activeCategory === 'All items' || item.category === activeCategory
