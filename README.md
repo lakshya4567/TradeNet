@@ -197,6 +197,7 @@ The initial TradeNet website is built with React, TypeScript and Vite. The curre
 ### Run locally
 
 ```bash
+cd frontend
 npm install
 npm run dev
 ```
@@ -204,8 +205,9 @@ npm run dev
 ### Production build
 
 ```bash
+cd frontend
 npm run build
 npm run preview
 ```
 
-The website source lives in `src/`, with the main experience in `src/App.tsx` and its visual system in `src/styles.css`.
+The website source lives entirely in `frontend/`, with the main experience in `frontend/src/App.tsx` and its visual system in `frontend/src/styles.css`. GitHub Actions builds and deploys the frontend to GitHub Pages whenever files in `frontend/` change.
