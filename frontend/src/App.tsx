@@ -81,12 +81,19 @@ function App() {
       return
     }
 
+    // Use a very small threshold so short cards and partially visible cards
+    // trigger consistently on desktop and mobile. Removing the class outside
+    // the viewport lets the entrance animation replay on the next scroll.
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         const element = entry.target as HTMLElement
-        element.classList.toggle('is-visible', entry.isIntersecting)
+        if (entry.isIntersecting) {
+          element.classList.add('is-visible')
+        } else {
+          element.classList.remove('is-visible')
+        }
       })
-    }, { threshold: 0.12, rootMargin: '-7% 0px -7% 0px' })
+    }, { threshold: 0.01, rootMargin: '0px 0px -3% 0px' })
 
     elements.forEach(element => observer.observe(element))
     return () => observer.disconnect()
