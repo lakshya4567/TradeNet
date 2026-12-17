@@ -188,3 +188,24 @@ These items should be decided in context during implementation rather than prema
 
 **Document status:** Approved working foundation, version 1.1.  
 **Purpose:** This document defines the product's foundational direction. Detailed policies and technical implementation decisions will be made as the relevant parts of TradeNet are built.
+
+
+## Website development
+
+The initial TradeNet website is built with React, TypeScript and Vite. The current frontend is a marketplace prototype with searchable listings, category filters, trade-mode filters, saved items, and responsive layouts. Account, listing creation, offers, payments, logistics, and other live services are interface previews only until their backend systems are implemented.
+
+### Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+### Production build
+
+```bash
+npm run build
+npm run preview
+```
+
+The website source lives in `src/`, with the main experience in `src/App.tsx` and its visual system in `src/styles.css`.
