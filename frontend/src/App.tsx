@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import {
-  ArrowDownUp, ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bookmark,
+  ArrowDownUp, ArrowRight, ArrowUpRight, Bell, Bookmark,
   Camera, Check, ChevronDown, CircleHelp, Compass, Gem, Grid2X2, Heart,
   Menu, Package, Plus, Search, ShieldCheck, SlidersHorizontal,
   Sparkles, Tag, Truck, Wallet, X, MapPin, ArrowLeftRight
