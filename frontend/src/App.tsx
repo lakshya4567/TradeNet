@@ -63,20 +63,20 @@ function App() {
       { selector: '.demo-notice, .search-panel, .browse-more', direction: 'up' }
     ] as const
 
-    const animations = new Map<HTMLElement, Animation>()
-    const observed: HTMLElement[] = []
-
+    const elements: HTMLElement[] = []
     groups.forEach(group => {
       document.querySelectorAll<HTMLElement>(group.selector).forEach((element, index) => {
         const direction = group.direction === 'alternating'
           ? (index % 2 === 0 ? 'left' : 'right')
           : group.direction
-        element.dataset.scrollDirection = direction
-        observed.push(element)
+        element.dataset.tnReveal = direction
+        element.classList.add('tn-reveal')
+        elements.push(element)
       })
     })
 
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!('IntersectionObserver' in window)) {
+      elements.forEach(element => element.classList.add('tn-reveal-active'))
       return
     }
 
@@ -84,35 +84,17 @@ function App() {
       entries.forEach(entry => {
         const element = entry.target as HTMLElement
         if (entry.isIntersecting) {
-          animations.get(element)?.cancel()
-          const direction = element.dataset.scrollDirection
-          const offsetX = direction === 'left' ? -110 : direction === 'right' ? 110 : 0
-          const offsetY = direction === 'up' ? 64 : 28
-          const animation = element.animate(
-            [
-              { opacity: 0, transform: `translate3d(${offsetX}px, ${offsetY}px, 0) scale(.96)`, filter: 'blur(9px)' },
-              { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)', filter: 'blur(0)' }
-            ],
-            {
-              duration: 1050,
-              easing: 'cubic-bezier(.16, 1, .3, 1)',
-              fill: 'both'
-            }
-          )
-          animations.set(element, animation)
+          element.classList.remove('tn-reveal-active')
+          void element.offsetWidth
+          element.classList.add('tn-reveal-active')
         } else {
-          animations.get(element)?.cancel()
-          animations.delete(element)
+          element.classList.remove('tn-reveal-active')
         }
       })
-    }, { threshold: 0.08, rootMargin: '0px 0px -8% 0px' })
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' })
 
-    observed.forEach(element => observer.observe(element))
-    return () => {
-      observer.disconnect()
-      animations.forEach(animation => animation.cancel())
-      animations.clear()
-    }
+    elements.forEach(element => observer.observe(element))
+    return () => observer.disconnect()
   }, [visibleListings, showFilters])
 
   const toggleSaved = (id: number) => setSaved(current => current.includes(id) ? current.filter(x => x !== id) : [...current, id])
