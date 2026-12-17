@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import {
   ArrowDownUp, ArrowRight, ArrowUpRight, BadgeCheck, Bell, Bookmark,
-  Camera, ChevronDown, CircleHelp, Compass, Gem, Grid2X2, Heart,
+  Camera, Check, ChevronDown, CircleHelp, Compass, Gem, Grid2X2, Heart,
   Menu, Package, Plus, Search, ShieldCheck, SlidersHorizontal,
-  Sparkles, Tag, Truck, Wallet, X
+  Sparkles, Tag, Truck, Wallet, X, MapPin, ArrowLeftRight
 } from 'lucide-react'
 
 type Listing = {
@@ -40,13 +40,17 @@ function App() {
   const [showFilters, setShowFilters] = useState(false)
   const [mobileMenu, setMobileMenu] = useState(false)
   const [notice, setNotice] = useState('')
+  const [savedOnly, setSavedOnly] = useState(false)
+  const [sortBy, setSortBy] = useState('recommended')
+  const [selectedListing, setSelectedListing] = useState<Listing | null>(null)
 
   const visibleListings = useMemo(() => listings.filter(item => {
     const categoryMatch = activeCategory === 'All items' || item.category === activeCategory
     const modeMatch = activeMode === 'All ways to trade' || item.mode.includes(activeMode)
     const queryMatch = (item.title + item.category + item.location + item.seller).toLowerCase().includes(query.toLowerCase())
-    return categoryMatch && modeMatch && queryMatch
-  }), [activeCategory, activeMode, query])
+    const savedMatch = !savedOnly || saved.includes(item.id)
+    return categoryMatch && modeMatch && queryMatch && savedMatch
+  }).sort((a, b) => sortBy === 'value-low' ? Number(a.value.replace(/[^0-9]/g, '')) - Number(b.value.replace(/[^0-9]/g, '')) : sortBy === 'value-high' ? Number(b.value.replace(/[^0-9]/g, '')) - Number(a.value.replace(/[^0-9]/g, '')) : a.id - b.id), [activeCategory, activeMode, query, savedOnly, saved, sortBy])
 
   const toggleSaved = (id: number) => setSaved(current => current.includes(id) ? current.filter(x => x !== id) : [...current, id])
   const announce = (message: string) => {
@@ -82,7 +86,7 @@ function App() {
               <a href="#explore" className="primary-cta">Explore marketplace <ArrowRight size={17}/></a>
               <a href="#how-it-works" className="text-cta">See how it works <ArrowUpRight size={16}/></a>
             </div>
-            <div className="hero-proof"><div className="avatar-stack"><span>AM</span><span>IR</span><span>KS</span><b>+</b></div><span>A more flexible way to trade</span><span className="proof-separator"/> <ShieldCheck size={15}/> Built around choice</div>
+            <div className="hero-proof"><span className="proof-check"><Check size={15}/></span><span>Multiple ways to make a deal</span><span className="proof-separator"/> <ShieldCheck size={15}/> You decide what works</div>
           </div>
           <div className="hero-visual">
             <div className="hero-orbit orbit-a"/><div className="hero-orbit orbit-b"/>
@@ -90,7 +94,7 @@ function App() {
               <div className="visual-topline"><span><span className="live-dot"/> YOUR NEXT OPPORTUNITY</span><span className="visual-menu">•••</span></div>
               <div className="visual-product-image"><img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1000&q=90" alt="Camera available to trade"/><div className="image-label"><Camera size={13}/> FEATURED FIND</div></div>
               <div className="visual-product-info"><div><span className="visual-category">ELECTRONICS · PUNE</span><h3>Mirrorless Camera Kit</h3></div><div className="visual-price">₹42,000</div></div>
-              <div className="visual-trade-row"><span><ArrowDownUp size={15}/> Open to exchange</span><span className="verified-mini"><BadgeCheck size={14}/> Member verified</span></div>
+              <div className="visual-trade-row"><span><ArrowDownUp size={15}/> Open to exchange</span><span className="verified-mini"><ArrowLeftRight size={14}/> Flexible offers welcome</span></div>
             </div>
             <div className="floating-note note-top"><span className="note-icon"><ArrowDownUp size={16}/></span><div><b>Trade your way</b><small>Not just cash</small></div></div>
             <div className="floating-note note-bottom"><span className="note-icon violet"><Gem size={16}/></span><div><b>Your value, your call</b><small>Offers are yours to agree</small></div></div>
@@ -108,19 +112,20 @@ function App() {
         </section>
 
         <section className="market-section" id="explore">
-          <div className="market-heading"><div><span className="section-kicker">THE MARKETPLACE</span><h2>Find your next <span>something.</span></h2><p>Discover useful things. Find a better fit. Make a deal that works for you.</p></div><button className="sell-button" onClick={() => announce('Listing creation will be enabled when accounts are ready.')}><Plus size={17}/> List an item</button></div>
+          <div className="market-heading"><div><span className="section-kicker">THE MARKETPLACE</span><h2>Find your next <span>something.</span></h2><p>Discover useful things. Find a better fit. Make a deal that works for you.</p></div><button className="sell-button" onClick={() => announce('Listing creation is part of the next build phase.')}><Plus size={17}/> List an item</button></div>
+          <div className="demo-notice"><span className="demo-notice-icon"><Sparkles size={15}/></span><span><b>Marketplace preview</b> — these sample listings show how TradeNet will work. Live listings are coming as the platform is built.</span></div>
           <div className="search-panel">
             <div className="search-field"><Search size={19}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search products, categories, or places..." aria-label="Search listings"/>{query && <button onClick={() => setQuery('')} aria-label="Clear search"><X size={16}/></button>}</div>
             <button className={showFilters ? 'filter-button selected' : 'filter-button'} onClick={() => setShowFilters(!showFilters)}><SlidersHorizontal size={17}/> Filters <ChevronDown size={15}/></button>
           </div>
           {showFilters && <div className="filter-drawer"><span>SHOW ME</span>{modes.map(mode => <button key={mode} className={activeMode === mode ? 'mode-chip active' : 'mode-chip'} onClick={() => setActiveMode(mode)}>{mode}</button>)}</div>}
           <div className="category-row"><div className="category-scroll">{categories.map(category => <button key={category} className={activeCategory === category ? 'category-chip active' : 'category-chip'} onClick={() => setActiveCategory(category)}>{category}</button>)}</div><button className="view-all" onClick={() => {setActiveCategory('All items');setActiveMode('All ways to trade');setQuery('')}}><Grid2X2 size={15}/> Reset</button></div>
-          <div className="results-meta"><span>{visibleListings.length} items to explore</span><button onClick={() => setActiveMode(activeMode === 'All ways to trade' ? 'Exchange' : 'All ways to trade')}> {activeMode === 'All ways to trade' ? 'Exchange-friendly' : 'All trade types'} <ArrowUpRight size={14}/></button></div>
+          <div className="results-meta"><span>{visibleListings.length} items to explore</span><div className="results-tools"><button className={savedOnly ? 'saved-filter active' : 'saved-filter'} onClick={() => setSavedOnly(!savedOnly)}><Heart size={14} fill={savedOnly ? 'currentColor' : 'none'}/> Saved ({saved.length})</button><label className="sort-control">Sort <select value={sortBy} onChange={e => setSortBy(e.target.value)}><option value="recommended">Recommended</option><option value="value-low">Value: low to high</option><option value="value-high">Value: high to low</option></select></label></div></div>
           {visibleListings.length ? <div className="listing-grid">{visibleListings.map(item => <article className="listing-card" key={item.id}>
             <div className="listing-image"><img src={item.image} alt={item.title}/><span className="listing-condition">{item.condition}</span><button className={saved.includes(item.id) ? 'save-button saved' : 'save-button'} onClick={() => toggleSaved(item.id)} aria-label={saved.includes(item.id) ? 'Remove saved item' : 'Save item'}><Heart size={17} fill={saved.includes(item.id) ? 'currentColor' : 'none'}/></button></div>
-            <div className="listing-content"><div className="listing-category">{item.category}<span>·</span>{item.location}</div><h3>{item.title}</h3><div className="listing-value-row"><strong>{item.value}</strong><span>Suggested value</span></div><div className="listing-footer"><div className="seller"><span className="seller-avatar">{item.initials}</span><span>{item.seller}</span></div><div className="listing-mode">{item.mode[0]}</div></div><button className="offer-link" onClick={() => announce('Sign in to contact the owner and make an offer.')}>View details <ArrowUpRight size={15}/></button></div>
-          </article>)}</div> : <div className="empty-state"><Search size={25}/><h3>No matching items yet</h3><p>Try another search or choose a different category.</p><button onClick={() => {setQuery('');setActiveCategory('All items');setActiveMode('All ways to trade')}}>Clear filters</button></div>}
-          <div className="browse-more"><span>More finds are added as the community grows.</span><button onClick={() => announce('You are viewing the current demo listings.')}>Explore all listings <ArrowRight size={16}/></button></div>
+            <div className="listing-content"><div className="listing-category">{item.category}<span>·</span>{item.location}</div><h3>{item.title}</h3><div className="listing-value-row"><strong>{item.value}</strong><span>Suggested value</span></div><div className="listing-footer"><div className="seller"><span className="seller-avatar">{item.initials}</span><span>{item.seller}</span></div><div className="listing-mode">{item.mode[0]}</div></div><button className="offer-link" onClick={() => setSelectedListing(item)}>View item details <ArrowUpRight size={15}/></button></div>
+          </article>)}</div> : <div className="empty-state"><Search size={25}/><h3>No matching items yet</h3><p>Try another search or choose a different category.</p><button onClick={() => {setQuery('');setActiveCategory('All items');setActiveMode('All ways to trade');setSavedOnly(false)}}>Clear filters</button></div>}
+          <div className="browse-more"><span>More finds will appear as the TradeNet community grows.</span><button onClick={() => {setActiveCategory('All items');setActiveMode('All ways to trade');setSavedOnly(false);setQuery('')}}>Clear all filters <ArrowRight size={16}/></button></div>
         </section>
 
         <section className="how-section" id="how-it-works"><div className="how-heading"><span className="section-kicker">SIMPLE BY DESIGN</span><h2>A better deal starts<br/>with <span>what you have.</span></h2><p>TradeNet gives you more than one way to reach an agreement.</p></div><div className="steps-grid"><div className="step-card"><span className="step-number">01</span><span className="step-icon"><Package size={21}/></span><h3>Bring what you own</h3><p>List an item with its details, condition and the value you have in mind.</p></div><div className="step-card"><span className="step-number">02</span><span className="step-icon"><Compass size={21}/></span><h3>Explore possibilities</h3><p>Find items to buy, exchange for, or make a mixed offer on.</p></div><div className="step-card"><span className="step-number">03</span><span className="step-icon"><ArrowDownUp size={21}/></span><h3>Agree on your deal</h3><p>Discuss the offer and agree on the value and terms together.</p></div><div className="step-card"><span className="step-number">04</span><span className="step-icon"><Truck size={21}/></span><h3>Make it happen</h3><p>Complete the transaction and arrange delivery where needed.</p></div></div></section>
@@ -128,6 +133,7 @@ function App() {
         <section className="closing-cta"><div className="closing-orb"/><div><span className="section-kicker">YOUR ASSETS. YOUR VALUE.</span><h2>There's more than<br/>one way to make a deal.</h2><p>Discover a marketplace built for the way people actually trade.</p></div><a href="#explore" className="closing-button">Explore TradeNet <ArrowUpRight size={17}/></a><Sparkles className="closing-sparkle" size={28}/></section>
       </main>
 
+      {selectedListing && <div className="detail-backdrop" role="presentation" onClick={() => setSelectedListing(null)}><section className="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" onClick={e => e.stopPropagation()}><button className="detail-close" aria-label="Close item details" onClick={() => setSelectedListing(null)}><X size={19}/></button><div className="detail-image"><img src={selectedListing.image} alt={selectedListing.title}/><span>{selectedListing.condition}</span></div><div className="detail-body"><span className="section-kicker">{selectedListing.category.toUpperCase()} · LISTING PREVIEW</span><h2 id="detail-title">{selectedListing.title}</h2><div className="detail-price">{selectedListing.value}<small>Owner's suggested value</small></div><p className="detail-description">The owner is open to discussing a deal. On TradeNet, the final value and terms are agreed between the people making the transaction.</p><div className="detail-facts"><span><MapPin size={15}/>{selectedListing.location}</span><span><Package size={15}/>{selectedListing.condition}</span></div><div className="detail-trade-options"><b>Ways the owner is open to trade</b><div>{selectedListing.mode.map(mode => <span key={mode}>{mode}</span>)}</div></div><div className="detail-seller"><span className="seller-avatar">{selectedListing.initials}</span><span><b>{selectedListing.seller}</b><small>Example marketplace profile</small></span></div><button className="detail-action" onClick={() => {setSelectedListing(null);announce('Offers will be available when TradeNet accounts are ready.')}}>Make an offer <ArrowUpRight size={17}/></button></div></section></div>}
       <footer className="footer"><a className="brand footer-brand" href="#"><span className="brand-mark"><ArrowDownUp size={17}/></span><span>Trade<span className="brand-light">Net</span></span></a><span className="footer-tagline">Your assets. Your value. More possibilities.</span><span className="footer-copy">© 2026 TradeNet. Built around possibility.</span><a className="footer-help" href="#how-it-works"><CircleHelp size={15}/> How it works</a></footer>
       {notice && <div className="toast"><ShieldCheck size={17}/>{notice}</div>}
     </div>
