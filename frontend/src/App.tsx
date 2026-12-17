@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowDownUp, ArrowRight, ArrowUpRight, Bell, Bookmark,
   Camera, Check, ChevronDown, CircleHelp, Compass, Gem, Grid2X2, Heart,
@@ -43,6 +43,46 @@ function App() {
   const [savedOnly, setSavedOnly] = useState(false)
   const [sortBy, setSortBy] = useState('recommended')
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null)
+
+  useEffect(() => {
+    const groups = [
+      { selector: '.listing-card', base: 'reveal-card' },
+      { selector: '.step-card', base: 'reveal-card' },
+      { selector: '.value-item', base: 'reveal-card' },
+      { selector: '.hero-glass-card', base: 'reveal-right' },
+      { selector: '.floating-note', base: 'reveal-card' },
+      { selector: '.closing-cta', base: 'reveal-left' },
+      { selector: '.demo-notice, .search-panel, .browse-more', base: 'reveal-up' }
+    ]
+
+    const elements = groups.flatMap(group => {
+      const found = Array.from(document.querySelectorAll<HTMLElement>(group.selector))
+      found.forEach((element, index) => {
+        element.classList.add('scroll-reveal')
+        if (group.base === 'reveal-card') {
+          element.classList.add(index % 2 === 0 ? 'reveal-from-left' : 'reveal-from-right')
+        } else {
+          element.classList.add(group.base)
+        }
+      })
+      return found
+    })
+
+    if (!('IntersectionObserver' in window)) {
+      elements.forEach(element => element.classList.add('is-visible'))
+      return
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const element = entry.target as HTMLElement
+        element.classList.toggle('is-visible', entry.isIntersecting)
+      })
+    }, { threshold: 0.12, rootMargin: '-7% 0px -7% 0px' })
+
+    elements.forEach(element => observer.observe(element))
+    return () => observer.disconnect()
+  }, [visibleListings.length, showFilters])
 
   const visibleListings = useMemo(() => listings.filter(item => {
     const categoryMatch = activeCategory === 'All items' || item.category === activeCategory
