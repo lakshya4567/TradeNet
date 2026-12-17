@@ -44,6 +44,14 @@ function App() {
   const [sortBy, setSortBy] = useState('recommended')
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null)
 
+  const visibleListings = useMemo(() => listings.filter(item => {
+    const categoryMatch = activeCategory === 'All items' || item.category === activeCategory
+    const modeMatch = activeMode === 'All ways to trade' || item.mode.includes(activeMode)
+    const queryMatch = (item.title + item.category + item.location + item.seller).toLowerCase().includes(query.toLowerCase())
+    const savedMatch = !savedOnly || saved.includes(item.id)
+    return categoryMatch && modeMatch && queryMatch && savedMatch
+  }).sort((a, b) => sortBy === 'value-low' ? Number(a.value.replace(/[^0-9]/g, '')) - Number(b.value.replace(/[^0-9]/g, '')) : sortBy === 'value-high' ? Number(b.value.replace(/[^0-9]/g, '')) - Number(a.value.replace(/[^0-9]/g, '')) : a.id - b.id), [activeCategory, activeMode, query, savedOnly, saved, sortBy])
+
   useEffect(() => {
     const groups = [
       { selector: '.listing-card', base: 'reveal-card' },
@@ -83,14 +91,6 @@ function App() {
     elements.forEach(element => observer.observe(element))
     return () => observer.disconnect()
   }, [visibleListings, showFilters])
-
-  const visibleListings = useMemo(() => listings.filter(item => {
-    const categoryMatch = activeCategory === 'All items' || item.category === activeCategory
-    const modeMatch = activeMode === 'All ways to trade' || item.mode.includes(activeMode)
-    const queryMatch = (item.title + item.category + item.location + item.seller).toLowerCase().includes(query.toLowerCase())
-    const savedMatch = !savedOnly || saved.includes(item.id)
-    return categoryMatch && modeMatch && queryMatch && savedMatch
-  }).sort((a, b) => sortBy === 'value-low' ? Number(a.value.replace(/[^0-9]/g, '')) - Number(b.value.replace(/[^0-9]/g, '')) : sortBy === 'value-high' ? Number(b.value.replace(/[^0-9]/g, '')) - Number(a.value.replace(/[^0-9]/g, '')) : a.id - b.id), [activeCategory, activeMode, query, savedOnly, saved, sortBy])
 
   const toggleSaved = (id: number) => setSaved(current => current.includes(id) ? current.filter(x => x !== id) : [...current, id])
   const announce = (message: string) => {
