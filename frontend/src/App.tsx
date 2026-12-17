@@ -76,8 +76,8 @@ function App() {
         <section className="hero">
           <div className="hero-copy">
             <div className="eyebrow"><span className="eyebrow-dot"/> A NEW WAY TO THINK ABOUT VALUE</div>
-            <h1>Your things.<br/><span>New possibilities.</span></h1>
-            <p className="hero-description">What you own can take you somewhere new. Exchange it, sell it, or combine it with something else. The choice is yours.</p>
+            <h1>Your assets.<br/><span>Your value.</span></h1>
+            <p className="hero-description">Turn what you own into what you need. Exchange it, sell it, or combine it with something else. Your assets. Your value. More possibilities.</p>
             <div className="hero-actions">
               <a href="#explore" className="primary-cta">Explore marketplace <ArrowRight size={17}/></a>
               <a href="#how-it-works" className="text-cta">See how it works <ArrowUpRight size={16}/></a>
