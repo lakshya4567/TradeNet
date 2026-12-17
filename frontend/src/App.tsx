@@ -54,49 +54,65 @@ function App() {
 
   useEffect(() => {
     const groups = [
-      { selector: '.listing-card', base: 'reveal-card' },
-      { selector: '.step-card', base: 'reveal-card' },
-      { selector: '.value-item', base: 'reveal-card' },
-      { selector: '.hero-glass-card', base: 'reveal-right' },
-      { selector: '.floating-note', base: 'reveal-card' },
-      { selector: '.closing-cta', base: 'reveal-left' },
-      { selector: '.demo-notice, .search-panel, .browse-more', base: 'reveal-up' }
-    ]
+      { selector: '.listing-card', direction: 'alternating' },
+      { selector: '.step-card', direction: 'alternating' },
+      { selector: '.value-item', direction: 'alternating' },
+      { selector: '.hero-glass-card', direction: 'right' },
+      { selector: '.floating-note', direction: 'alternating' },
+      { selector: '.closing-cta', direction: 'left' },
+      { selector: '.demo-notice, .search-panel, .browse-more', direction: 'up' }
+    ] as const
 
-    const elements = groups.flatMap(group => {
-      const found = Array.from(document.querySelectorAll<HTMLElement>(group.selector))
-      found.forEach((element, index) => {
-        element.classList.add('scroll-reveal')
-        if (group.base === 'reveal-card') {
-          element.classList.add(index % 2 === 0 ? 'reveal-from-left' : 'reveal-from-right')
-        } else {
-          element.classList.add(group.base)
-        }
+    const animations = new Map<HTMLElement, Animation>()
+    const observed: HTMLElement[] = []
+
+    groups.forEach(group => {
+      document.querySelectorAll<HTMLElement>(group.selector).forEach((element, index) => {
+        const direction = group.direction === 'alternating'
+          ? (index % 2 === 0 ? 'left' : 'right')
+          : group.direction
+        element.dataset.scrollDirection = direction
+        observed.push(element)
       })
-      return found
     })
 
-    if (!('IntersectionObserver' in window)) {
-      elements.forEach(element => element.classList.add('is-visible'))
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return
     }
 
-    // Use a very small threshold so short cards and partially visible cards
-    // trigger consistently on desktop and mobile. Removing the class outside
-    // the viewport lets the entrance animation replay on the next scroll.
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         const element = entry.target as HTMLElement
         if (entry.isIntersecting) {
-          element.classList.add('is-visible')
+          animations.get(element)?.cancel()
+          const direction = element.dataset.scrollDirection
+          const offsetX = direction === 'left' ? -110 : direction === 'right' ? 110 : 0
+          const offsetY = direction === 'up' ? 64 : 28
+          const animation = element.animate(
+            [
+              { opacity: 0, transform: `translate3d(${offsetX}px, ${offsetY}px, 0) scale(.96)`, filter: 'blur(9px)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)', filter: 'blur(0)' }
+            ],
+            {
+              duration: 1050,
+              easing: 'cubic-bezier(.16, 1, .3, 1)',
+              fill: 'both'
+            }
+          )
+          animations.set(element, animation)
         } else {
-          element.classList.remove('is-visible')
+          animations.get(element)?.cancel()
+          animations.delete(element)
         }
       })
-    }, { threshold: 0.01, rootMargin: '0px 0px -3% 0px' })
+    }, { threshold: 0.08, rootMargin: '0px 0px -8% 0px' })
 
-    elements.forEach(element => observer.observe(element))
-    return () => observer.disconnect()
+    observed.forEach(element => observer.observe(element))
+    return () => {
+      observer.disconnect()
+      animations.forEach(animation => animation.cancel())
+      animations.clear()
+    }
   }, [visibleListings, showFilters])
 
   const toggleSaved = (id: number) => setSaved(current => current.includes(id) ? current.filter(x => x !== id) : [...current, id])
